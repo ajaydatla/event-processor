@@ -17,11 +17,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Unit tests for {@link EventStreamAggregator}.
- *
- * <p>Tests are grouped by concern so that failures are easy to diagnose.
- */
+
 @DisplayName("EventStreamAggregator")
 class EventStreamAggregatorTest {
 

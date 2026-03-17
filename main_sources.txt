@@ -1,6 +1,0 @@
-src/main/java/com/library/eventprocessor/aggregator/EventStatsCollector.java
-src/main/java/com/library/eventprocessor/aggregator/EventAccumulator.java
-src/main/java/com/library/eventprocessor/aggregator/EventStreamAggregator.java
-src/main/java/com/library/eventprocessor/util/EventValidator.java
-src/main/java/com/library/eventprocessor/model/EventStats.java
-src/main/java/com/library/eventprocessor/model/Event.java

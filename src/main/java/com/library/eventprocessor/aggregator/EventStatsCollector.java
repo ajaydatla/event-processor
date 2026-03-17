@@ -16,38 +16,15 @@ import java.util.function.Supplier;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
-/**
- * A {@link Collector} that aggregates a stream of {@link Event} objects into a
- * {@code Map<String, EventStats>} keyed by event id.
- *
- * <p>This collector is declared {@link Characteristics#CONCURRENT} and
- * {@link Characteristics#UNORDERED}, which allows the JDK's parallel stream
- * infrastructure to push events directly into the shared accumulator map from
- * multiple threads without an explicit merge step. This is safe because
- * {@link ConcurrentHashMap} and {@link EventAccumulator} are both thread-safe.
- *
- * <p><strong>Complexity:</strong>
- * <ul>
- *   <li>Time: O(n) — each event is processed exactly once (after dedup).</li>
- *   <li>Space: O(u + d) — where {@code u} = unique ids and {@code d} = total
- *       distinct (id, timestamp) pairs stored in the dedup sets.</li>
- * </ul>
- */
 final class EventStatsCollector
         implements Collector<Event, Map<String, EventAccumulator>, Map<String, EventStats>> {
 
-    /** Singleton — stateless, so safe to reuse. */
     static final EventStatsCollector INSTANCE = new EventStatsCollector();
 
     private EventStatsCollector() {}
 
-    // -------------------------------------------------------------------------
-    // Collector contract
-    // -------------------------------------------------------------------------
-
     @Override
     public Supplier<Map<String, EventAccumulator>> supplier() {
-        // ConcurrentHashMap as the shared mutable container — safe for CONCURRENT collectors.
         return ConcurrentHashMap::new;
     }
 
@@ -63,13 +40,6 @@ final class EventStatsCollector
         };
     }
 
-    /**
-     * Combiner merges two partial maps (used in non-CONCURRENT / sequential fallback path).
-     *
-     * <p>In the CONCURRENT path the JDK may bypass the combiner entirely and route all
-     * threads to the same container. We still implement it correctly so the collector
-     * behaves properly in sequential mode and in custom fork-join scenarios.
-     */
     @Override
     public BinaryOperator<Map<String, EventAccumulator>> combiner() {
         return (left, right) -> {
